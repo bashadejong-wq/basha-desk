@@ -1,0 +1,7 @@
+// Houdt de app zelf bij de hand voor slecht bereik. Gegevens gaan nooit in deze opslag.
+const V='desk-1',S=['./','app.js','app.css','inter.woff2','icon-180.png','manifest.webmanifest'];
+self.addEventListener('install',(e)=>{self.skipWaiting();e.waitUntil(caches.open(V).then((c)=>c.addAll(S)))});
+self.addEventListener('activate',(e)=>e.waitUntil(caches.keys().then((k)=>Promise.all(k.filter((x)=>x!==V).map((x)=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',(e)=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then((r)=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(V).then((c)=>c.put(u.pathname.endsWith('/')?'./':e.request,k)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then((r)=>r||caches.match('./'))))});
+self.addEventListener('push',(e)=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(d.titel||'Basha Desk',{body:d.tekst||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.id||undefined,data:{id:d.id}}))});
+self.addEventListener('notificationclick',(e)=>{e.notification.close();const id=e.notification.data&&e.notification.data.id;e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then((l)=>{const c=l[0];if(c){c.postMessage({open:id});return c.focus()}return self.clients.openWindow('./'+(id?'#b='+id:''))}))});
