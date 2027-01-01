@@ -235,10 +235,20 @@ body.start main .raster{gap:28px 0;overflow:visible}body.start main .raster>*{ba
 .drie,.drie>div{background:none;border-radius:0}.drie{gap:0 40px}.drie>div{padding:4px 0}.drie>div.raakt{background:none;border-left:2px solid var(--roze);padding-left:16px}
 .dagst+section,.dagst+.vel{border-top:0}.eenR.klim{flex-wrap:nowrap}
 
+/* Mac: een slag kleiner en dichter op elkaar. De telefoon houdt de volle maat. */
+main>*{zoom:.92}
+body.start main>section,body.start main>.vel,body.start main>.groep{margin-bottom:26px}body.start h2{margin-top:24px}body.start .bandS{margin-bottom:26px}body.start .bandD{padding-top:18px}body.start .stL{gap:14px}body.start .feitR{margin-top:20px;padding-top:16px}body.start .blik{margin:12px 0 20px}
+/* Knoppen bovenin zonder hokjes */
+#spring button,#sbalk>#top,#sbalk>#kort,#sbalk>#kort[aria-pressed=true]{border:0;background:none;border-radius:0;padding:6px 4px;color:var(--zacht)}#spring{gap:16px!important}#spring button:hover,#sbalk>button:hover{color:var(--ink);background:none}#spring button[aria-current=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--roze)}#sbalk>#kort,#sbalk>#kort[aria-pressed=true]{color:var(--roze);font-weight:600}
+.leesintro{border-left:0;padding-left:0;margin:10px 0 24px}.leeskop{padding-top:16px}.strook+.vel,.strook+section,.jeDag+*{border-top:0!important}
+body.start:not(.meerS) main>.laagK~*{display:none!important}.laagK{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.laagK .link{font-size:17px;font-weight:600}
+.oordeel,.oordeel.goed{background:none!important;border:0!important;padding:6px 0}.oordeel.goed b{color:var(--winst)}
+
 /* Telefoon */
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(../inter.woff2) format('woff2')}
 html{-webkit-text-size-adjust:100%;background:#000}body{height:100%;position:fixed;inset:0;border-left:0;font-family:Inter,-apple-system,system-ui}button,input,select,textarea{font-family:inherit;touch-action:manipulation}input,select,textarea{font-size:16px!important}
-#tabs button:nth-child(n+3){display:none}#tabs{padding-top:0}#tabs button{min-height:44px;padding-inline:14px;font-size:15px}main{padding:16px 20px calc(env(safe-area-inset-bottom,0px) + 60px);-webkit-overflow-scrolling:touch}body.start main{padding:4px 20px calc(env(safe-area-inset-bottom,0px) + 60px)}body.start .stappen{display:none}#spring button,#top,#kort{min-height:36px}*{-webkit-tap-highlight-color:transparent}
+#tabs button:nth-child(n+5){display:none}main>*{zoom:1}#praat{bottom:calc(env(safe-area-inset-bottom,0px) * -1 - 60px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px);margin-bottom:-60px}.setups{grid-template-columns:1fr 1fr!important}#tabs{padding-top:0}#tabs button{min-height:44px;padding-inline:14px;font-size:15px}main{padding:16px 20px calc(env(safe-area-inset-bottom,0px) + 60px);-webkit-overflow-scrolling:touch}body.start main{padding:4px 20px calc(env(safe-area-inset-bottom,0px) + 60px)}body.start .stappen{display:none}#spring button,#top,#kort{min-height:36px}*{-webkit-tap-highlight-color:transparent}
 body.start main>*{max-width:100%}
 .tijdlijn{grid-template-columns:1fr}.tijdlijn>div{padding:16px 0 14px 24px;border-top:0;border-left:2px solid var(--lijn)}.tijdlijn>div::before{top:22px;left:-6px}.tijdlijn>.groot::before{top:20px;left:-8px}
 select{-webkit-appearance:none;appearance:none;background:#151113 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfadb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/20px;padding-right:36px}
+main{overflow-x:hidden}.kbalk{bottom:calc(-60px - env(safe-area-inset-bottom,0px))!important;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;margin-bottom:-60px!important;background:#000!important}.kbalk .knoppen button{flex:1;min-height:46px}#kaart .duo:has(label){grid-template-columns:1fr 1fr}#kaart .duo:has(.keuze){grid-template-columns:1fr}#m .knoppen button,#m button.h{min-height:44px}
