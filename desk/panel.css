@@ -245,6 +245,7 @@ body.start:not(.meerS) main>.laagK~*{display:none!important}section.laagK{displa
 .oordeel,.oordeel.goed{background:none!important;border:0!important;padding:6px 0}.oordeel.goed b{color:var(--winst)}
 .gevU{display:grid;gap:6px;margin:10px 0 12px;padding-left:14px;border-left:2px solid var(--roze)}.gevU p{margin:0;line-height:1.45}.blokS{display:block}
 .jouR{display:block;color:var(--zacht);margin-top:2px;font-weight:400}.nwL .jouR{margin-top:8px}
+.updT{display:block;font-size:17px;line-height:1.35;margin:10px 0 6px}
 
 /* Telefoon */
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(../inter.woff2) format('woff2')}

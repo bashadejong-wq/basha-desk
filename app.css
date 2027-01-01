@@ -64,8 +64,10 @@ html{background:#000;height:var(--h,100%)}body{margin:0;position:relative;height
 .vrij{display:grid;gap:10px;width:100%;padding:18px 0;border-top:1px solid var(--lijn)}.vrij:first-child{border-top:0}.vrij b.nmr{font-size:19px;font-weight:600;letter-spacing:-.02em;flex:1}.vrij .trek,.vrij svg.trek{width:82px;height:32px;flex:none}.vrij .r{display:grid;justify-items:end;min-width:66px;font-variant-numeric:tabular-nums}.vrij .w{line-height:1.42;color:#eadde4}.vrij .tel{margin:0;gap:9px}.vrij .mt{width:64px;margin:0}.vrij .evi{gap:6px}.vrij .rijg{align-items:center;gap:12px}
 .kaartA{padding:16px 0}
 
-.link+div+.link,.in>.link{display:flex}
+.link+div{height:0}.in>.link{display:flex;min-height:38px}
 select{-webkit-appearance:none;appearance:none;background:rgba(0,0,0,.36) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9b7c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/20px;padding-right:38px;color:var(--ink)}
 .top{background:linear-gradient(#080407 78%,rgba(8,4,7,0));padding-bottom:16px}.tabs{background:rgba(38,26,32,.9)}
 .upd{padding:20px 0;border-top:1px solid var(--lijn)}.upd b.nmr{font-size:17px}.upd>p{margin:8px 0 12px;line-height:1.48}.gevT{display:grid;gap:8px;padding-left:14px;border-left:2px solid var(--roze);line-height:1.45;margin:0 0 4px}.upd .gevT>span{display:block}.geelT{color:var(--geel)}details.m[open] summary{display:flex}details.m p{line-height:1.5}
 .evg{grid-column:2/-1;display:block;font-size:13.5px;font-weight:400;color:var(--zacht);line-height:1.4;margin-top:-2px}.nw .evg{margin-top:8px;letter-spacing:0}.gevT .evg{font-size:15px;color:var(--ink);margin:0}#vin .gevT{margin-bottom:18px}
+.upd h3{font-size:19px;line-height:1.28;letter-spacing:-.015em;margin:12px 0 8px}.upd>p{margin:0 0 10px;line-height:1.5;color:#eadde4}.upd .nmr{font-size:13.5px}
+.dagR{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:16px 0;border-block:1px solid var(--lijn)}.dagR b{font-size:16.5px}.pijlD{color:var(--roze);font-size:20px}
