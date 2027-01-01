@@ -37,7 +37,9 @@ const TABS = [['macro', 'Macro'], ['nieuws', 'Nieuws'], ['trade', 'Trade'], ['cl
 async function V(actie, arg) { const r = await desk.vraag(actie, arg); if (r.fout) { const e = new Error(r.fout); e.code = r.code; throw e; } return r.ok; }
 // Vaktaal uit de bronteksten wordt hier gewone taal. Wat Basha zelf schreef blijft zoals het is.
 const TAAL = [[/\blight (?:hawkish|havikse?)(?= [a-z]+ (?:met|van|en)\b)/gi, 'licht strenge'], [/\blight hawkish\b/gi, 'licht streng'], [/\blight dovish\b/gi, 'licht soepel'], [/\b(?:hawkish|havikse|haviksachtige|havikachtige)(?= (?:fomc-|fed-)?(?:notulen|toon|lijn|kant|lezing|signalen))/gi, 'strenge'], [/\bhavikse\b|\bhaviksachtige\b|\bhavikachtige\b/gi, 'strenge'], [/\bhaviker\b/gi, 'strenger'], [/\bhawkish\b|\bhaviks?achtig\b|\bhaviks\b/gi, 'streng'], [/\b(?:dovish|duifachtig)\b/gi, 'soepel'], [/\bduifachtige\b/gi, 'soepele'], [/Analytische voorkeur voor ([A-Z]{3}) tegenover ([A-Z]{3}):/g, 'Onze voorkeur gaat naar $1 boven $2:'], [/Analytische voorkeur/g, 'Onze voorkeur'], [/\bhield Bank Rate\b/g, 'hield de rente'], [/\bM[A]FOVI\b/gi, 'de desk'], [/\s+—\s+/g, ', ']];
-const taal = (x) => TAAL.reduce((a, [r, w]) => a.replace(r, (m, ...g) => { const u = w.replace(/\$(\d)/g, (_, i) => g[i - 1]); return /^[A-Z]/.test(m) ? u.charAt(0).toUpperCase() + u.slice(1) : u; }), x);
+const taalB = (x) => TAAL.reduce((a, [r, w]) => a.replace(r, (m, ...g) => { const u = w.replace(/\$(\d)/g, (_, i) => g[i - 1]); return /^[A-Z]/.test(m) ? u.charAt(0).toUpperCase() + u.slice(1) : u; }), x);
+const procent = (x) => String(x).replace(/(\d+(?:,\d+)?)\s?(?:bp|bps|basispunten|basispunt)\b/g, (_, n) => (Number(n.replace(',', '.')) / 100).toLocaleString('nl-NL', { maximumFractionDigits: 2 }) + ' procentpunt').replace(/Onze voorkeur gaat naar ([A-Z]{3}) boven ([A-Z]{3}):/g, (m, a, b) => MUNT[a] && MUNT[b] ? `Wij zien ${MUNT[a]} liever dan ${MUNT[b]}:` : m).replace(/Onze voorkeur in opbouw voor ([A-Z]{3}) tegenover ([A-Z]{3}):/g, (m, a, b) => MUNT[a] && MUNT[b] ? `Wij zien ${MUNT[a]} steeds liever dan ${MUNT[b]}:` : m);
+const taal = (x) => procent(taalB(x));
 const gewoon = (o) => { if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = typeof o[i] === 'string' ? taal(o[i]) : gewoon(o[i]); } else if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (['eigen', 'kaarten', 'antwoord', 'ideeen', 'lessen', 'url'].includes(k)) continue; o[k] = typeof o[k] === 'string' ? taal(o[k]) : gewoon(o[k]); } return o; };
 const R = async (naam, arg) => { const v = await V('rpc', { naam, arg }); return ['start', 'topic', 'lezen', 'actief', 'munt'].includes(naam) ? gewoon(v) : v; };
 async function doe(knop, f) { if (knop) knop.disabled = true; $f.textContent = ''; try { return await f(); } catch (e) { $f.textContent = e.message; if (e.code === 'login') { st.ingelogd = false; teken(); } } finally { if (knop) knop.disabled = false; } }
@@ -442,23 +444,14 @@ function krachtE(e, t) {
 }
 const kant = (r, z) => !r ? h('span', { class: 'kant' }, 'geen duidelijke kant') : !z ? h('span', { class: 'kant ' + rk(r) }, `${pijl(r)} ${r > 0 ? 'omhoog' : 'omlaag'}`) : h('span', { class: 'kant ' + (r * z > 0 ? 'mee' : 'tegen') }, r * z > 0 ? '✓ mee' : '✕ tegen');
 const zwaar = (n) => h('span', { class: 'zwaar', title: 'Hoe belangrijk' }, h('i', { 'aria-hidden': 'true' }, [1, 2, 3].map((x) => h('u', { class: x <= n ? 'aan' : '' }))), n >= 3 ? 'heel belangrijk' : n === 2 ? 'belangrijk' : 'klein');
-// Het niveau uit het basisscenario van deze week, alleen als het over deze markt gaat en nog niet voorbij is
-function kantelT(t) {
-  const nu = t.koers && Number(t.koers.koers), fx = /^[A-Z]{6}$/.test(t.code), b = nu && (t.scenarios || []).find((x) => x.basis && (!x.tot || new Date(x.tot) > Date.now()) && (!fx || String(x.invalidatie || '').replace(/\//g, '').includes(t.code))), R = {}; if (!b) return R;
-  for (const m of String(b.invalidatie).replace(/\//g, '').matchAll(/\b(boven|onder)\s+(\d[\d.]*(?:,\d+)?)/g)) { const v = Number(m[2].replace(/\./g, '').replace(',', '.')); if (!v || Math.abs(v / nu - 1) > 0.15) continue; if (m[1] === 'boven' && v > nu && !R[1]) R[1] = m[2]; if (m[1] === 'onder' && v < nu && !R[-1]) R[-1] = m[2]; }
-  return R;
-}
 // Van een uitkomst naar het hele plaatje: past het, wat is nodig om door te gaan, wat brengt het terug
 function plaatje(e, t, d) {
-  const b = t.beeld, m = b ? zin(b) : t.model ? Math.sign(Number(t.model.code) || 0) : 0, K = kantelT(t), sch = (n) => n.replace(/\s*\([^)]*\)/g, '').trim(), ri = (x) => x > 0 ? 'omhoog' : 'omlaag', na = new Date(e.tijd), wie = b && b.macro ? MUNT[b.macro] : null;
-  const V = t.agenda.filter((q) => new Date(q.tijd) > na && q.verwacht != null && krachtE(q, t)), zw = (x) => (x.impact === 'hoog' ? 4 : 0) + (/^(banengroei|inflatie per jaar)/i.test(sch(x.naam)) && !/ADP/.test(x.naam) ? 2 : 0) + (x.valuta === e.valuta ? 1 : 0), q = [...V].sort((x, y) => zw(y) - zw(x))[0], slot = (x) => K[x] ? `een slot ${x > 0 ? 'boven' : 'onder'} ${K[x]}` : null;
-  const cijfer = (x) => q ? `${q.valuta} ${sch(q.naam)} op ${new Date(q.tijd).toLocaleDateString('nl-NL', { weekday: 'long' })} ${krachtE(q, t) * x > 0 ? 'boven' : 'onder'} ${get(q.verwacht)}${een(q)}` : null;
+  const b = t.beeld, m = b ? zin(b) : t.model ? Math.sign(Number(t.model.code) || 0) : 0, sch = (n) => n.replace(/\s*\([^)]*\)/g, '').trim(), ri = (x) => x > 0 ? 'omhoog' : 'omlaag', na = new Date(e.tijd), wie = b && b.macro ? MUNT[b.macro] : null;
+  const V = t.agenda.filter((q) => new Date(q.tijd) > na && q.verwacht != null && krachtE(q, t)), zw = (x) => (x.impact === 'hoog' ? 4 : 0) + (/^(banengroei|inflatie per jaar)/i.test(sch(x.naam)) && !/ADP/.test(x.naam) ? 2 : 0) + (x.valuta === e.valuta ? 1 : 0), q = [...V].sort((x, y) => zw(y) - zw(x))[0];
   const pr = (t.prijzing || []).find((x) => x.valuta === 'USD' && new Date(x.vergadering) > Date.now()), pct = pr ? Math.round(Math.abs(Number(pr.bp)) / 25 * 100) : 0, usd = e.valuta === 'USD' && pct >= 70, steunt = t.code.startsWith('USD') ? d : -d;
-  const inpr = usd && steunt === Math.sign(Number(pr.bp)) ? ` De markt rekent al voor ${Math.min(100, pct)}% op de volgende Fed-stap, dus de beweging kan klein zijn.` : '', en = (...L) => L.filter(Boolean).join(', en ');
-  const rij = (i, n, x, c) => x ? h('li', {}, ic(i), h('span', {}, h('b', { class: 'dd ' + c }, n), ' ', Hf(x), '.')) : null, c1 = rk(d), c2 = rk(-d);
-  const kop = !m ? [h('b', {}, 'Macro heeft hier geen duidelijke kant.'), ' Dan telt dit cijfer zwaarder.'] : d === m ? [h('b', {}, h('em', { class: 'dd op' }, 'Past in het grote plaatje.')), ` Macro wees al ${wie ? 'naar ' + wie : ri(m)}.${inpr}`] : [h('b', {}, h('em', { class: 'dd af' }, 'Gaat in tegen het grote plaatje.')), ` Macro wijst nog ${wie ? 'naar ' + wie : ri(m)}. Eén cijfer draait dat niet, dit is eerst een tegenbeweging.`];
-  return h('div', { class: 'plaat' }, h('p', {}, kop), h('ul', {}, !m || d === m ? [rij(d > 0 ? 'aandeel' : 'kantel', `Nodig om verder ${d > 0 ? 'te stijgen' : 'te zakken'}:`, en(slot(d), cijfer(d)), c1), rij('conflict', 'Het klopt niet meer bij:', slot(-d) || (q ? cijfer(-d) : null), c2)]
-    : [rij('kantel', 'Weer in lijn:', cijfer(m) || 'de koers haalt de beweging van die dag weer terug', c2), rij('conflict', 'Echt gedraaid:', en(slot(d), cijfer(d)), c1)]));
+  const inpr = usd && steunt === Math.sign(Number(pr.bp)) ? ` De markt rekent al voor ${Math.min(100, pct)}% op de volgende Fed-stap, dus de beweging kan klein zijn.` : '';
+  const [kop, tx] = plaatjeZ({ m, d, wie: wie ? 'naar ' + wie : ri(m), inpr, e: q && { v: q.valuta, n: sch(q.naam).replace(/ per (jaar|kwartaal)$/, ''), dag: new Date(q.tijd).toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam', weekday: 'long', day: 'numeric', month: 'long' }), w: get(q.verwacht) + een(q), op: krachtE(q, t) } });
+  return h('div', { class: 'plaat' }, h('p', {}, h('b', { class: !m ? '' : d === m ? 'dd op' : 'dd af' }, kop), ' ', tx));
 }
 function momentRij(e, t, z, open) {
   const r = krachtE(e, t), uit = e.uitkomst != null, v = (x) => get(x) + een(e), dv = uit && e.verwacht != null ? Math.sign(Number(e.uitkomst) - Number(e.verwacht)) : 0, mkt = nm(t.code) !== t.code ? nm(t.code) : paar(t.code), straks = !uit && new Date(e.tijd) > Date.now();
@@ -777,14 +770,27 @@ function verhaalU(v, h) {
     const w = v.weg, op = w && (w.kant === 'boven' ? 1 : -1);
     if (w) { const zelf = w.c === h.eigen, st = zelf ? (h.munt ? (h.eigen.startsWith(h.code) ? op : -op) : op) : ['US2Y', 'DXY'].includes(w.c) ? (h.code === 'USD' ? op : -op) : 0;
       if (st) dus = h.munt ? `${hfd(h.munt)} is ${st > 0 ? 'sterker' : 'zwakker'} dan we dachten` : `${hfd(h.naam)} staat ${st > 0 ? 'hoger' : 'lager'} dan we dachten`;
-      if (zelf) Z.push(`Maar de koers ${op > 0 ? 'ging daar bovenuit' : 'zakte daaronder'} en staat nu op ${h.nu}.`, `Komt de koers terug ${op > 0 ? 'onder' : 'boven'} ${w.tekst}, dan klopt ons oude beeld weer.`);
+      if (zelf && h.I.length) Z.push(`De koers staat nu op ${h.nu}. Dat zegt iets over het tempo, niet over je idee: dat kan weken of maanden doorlopen.`);
+      else if (zelf) Z.push(`Maar de koers ${op > 0 ? 'ging daar bovenuit' : 'zakte daaronder'} en staat nu op ${h.nu}.`, `Komt de koers terug ${op > 0 ? 'onder' : 'boven'} ${w.tekst}, dan klopt ons oude beeld weer.`);
       else Z.push(`Dat klopt niet meer, want ${w.wie.replace(/^De /, 'de ')} staat ${w.kant} ${w.tekst}.${['US2Y', 'DXY'].includes(w.c) ? ` Dat maakt de dollar ${op > 0 ? 'sterker' : 'zwakker'}.` : ''}`);
     } else if (lo || hi) Z.push(`Dat klopt nog, de koers staat nu op ${h.nu}.`);
   }
-  const titel = me.length && !te.length ? `Goed voor ${nmn(me)}` : te.length && !me.length ? `${hfd(nmn(te))} ${te.length > 1 ? 'lopen' : 'loopt'} nu tegen je in` : me.length ? `Goed voor ${nmn(me)}, slecht voor ${nmn(te)}` : dus || (h.I.length ? `${hfd(nmn(h.I))} ${h.I.length > 1 ? 'staan' : 'staat'} bijna stil` : 'Ons beeld klopt nog');
-  if (dus && titel !== dus) Z.splice(2, 0, dus.replace(/ (is|staat) /, ' $1 dus ') + '.');
+  const nul = h.I.filter((x) => !x.m), st = (a) => a.length > 1 ? 'staan' : 'staat', T = [];
+  if (me.length) T.push(`${nmn(me)} ${st(me)} nog overeind`); if (te.length) T.push(`kijk nog eens naar ${nmn(te)}`); if (nul.length) T.push(`${nmn(nul)}: evenveel mee als tegen`);
+  const titel = T.length ? hfd(T.join(', ')) : dus || 'Ons beeld klopt nog';
+  if (h.I.length === 1 && h.I[0].voor != null) Z.unshift(`Er ${h.I[0].voor === 1 ? 'pleit' : 'pleiten'} nu ${h.I[0].voor} ${h.I[0].voor === 1 ? 'ding' : 'dingen'} voor en ${h.I[0].tegen} tegen.`);
+  if (!h.I.length && dus && titel !== dus) Z.splice(2, 0, dus.replace(/ (is|staat) /, ' $1 dus ') + '.');
   const e = h.e; let straks = ''; if (e) { const ie = h.I.length ? (e.jou > 0 ? `goed voor ${nmn(h.I)}` : e.jou < 0 ? `slecht voor ${nmn(h.I)}` : '') : ''; straks = `${hfd(e.dag)} komt ${/besluit/.test(e.n) ? 'het' : 'de'} ${VW_L[e.v]} ${e.n}.${e.w ? ` De markt rekent op ${e.w}.` : ''}${ie ? ` Hoger is ${ie}, lager juist ${e.jou > 0 ? 'slecht' : 'goed'}.` : e.op ? ` Hoger is ${e.op > 0 ? 'goed' : 'slecht'} voor ${e.munt}.` : ''}`; }
   return { titel, tekst: Z.join(' '), straks };
+}
+// Voor en tegen een idee: alleen het verhaal telt, de koersbeweging niet
+const voorTegen = (S) => { const Q = (S || []).filter((q) => q.c !== 'koers'), v = Q.filter((q) => q.kant === 1).length, t = Q.filter((q) => q.kant === -1).length; return { voor: v, tegen: t, m: Math.sign(v - t) }; };
+// Wat een uitkomst betekent voor het grote plaatje. o: { m, d, wie, inpr, e: { v, n, dag, w, op } }, op = wat een hoger cijfer met deze markt doet
+function plaatjeZ(o) {
+  const e = o.e, het = e && `${/besluit/.test(e.n) ? 'het' : 'de'} ${VW_L[e.v]} ${e.n} op ${e.dag}`, kant = (x) => `${e.op * x > 0 ? 'boven' : 'onder'} ${e.w}`;
+  if (!o.m) return ['Macro heeft hier geen duidelijke kant.', `Dan telt dit cijfer zwaarder.${e ? ` Daarna komt ${het}. De markt rekent op ${e.w}.` : ''}`];
+  return o.d === o.m ? ['Dat past bij het grote plaatje.', `Macro wees al ${o.wie}.${o.inpr || ''}${e ? ` Het volgende cijfer dat telt is ${het}. Komt dat ${kant(o.d)} uit, dan wordt het verhaal sterker. Komt het ${kant(-o.d)} uit, dan wordt het zwakker.` : ''}`]
+    : ['Dat gaat tegen het grote plaatje in.', `Macro wijst nog ${o.wie}, en één cijfer draait dat niet.${e ? ` Kijk daarna naar ${het}. Komt dat ${kant(o.m)} uit, dan klopt het grote plaatje gewoon weer. Komt het ${kant(o.d)} uit, dan begint het echt te draaien.` : ''}`];
 }
 // Waarom dit idee in de lijst staat, in één gewone zin
 const gewoonW = (x) => { const S = x.stemmen || [], z = (c) => (S.find((q) => (q.c || q.code) === c && q.kant === 1) || {}).dus; return z('macro') || z('rente') || (S.find((q) => q.kant === 1) || {}).dus || x.waarom; };
@@ -797,7 +803,7 @@ const prijsNu = (o) => (c) => { const q = (o.markt || []).find((x) => x.code ===
 const nmIdee = (x) => `${nm(x.code).replace(/^(Goud|Zilver|Olie|Koper)$/, (m) => m.toLowerCase())} ${x.richting === 'long' ? '↑' : '↓'}`;
 function verhaalM(o, code) {
   const P = prijsNu(o), pr = MUNT[code] && code !== 'USD' ? (o.paren.find((q) => [q.basis, q.quote].includes(code) && [q.basis, q.quote].includes('USD')) || {}).code : code === 'USD' ? 'DXY' : code, v = verwachting(code, cache.l && cache.l.v && cache.l.v.scenarios, P);
-  const I = ideeL().filter((x) => x.code === code || (MUNT[code] && MUNT[x.code.slice(0, 3)] && x.code.includes(code))).map((x) => ({ n: nmIdee(x), m: Math.abs(Number(x.koers && x.koers.pct) || 0) < 0.15 ? 0 : Math.sign(Number(x.koers.pct)) * (x.richting === 'long' ? 1 : -1), code: x.code, r: x.richting === 'long' ? 1 : -1 }));
+  const I = ideeL().filter((x) => x.code === code || (MUNT[code] && MUNT[x.code.slice(0, 3)] && x.code.includes(code))).map((x) => ({ n: nmIdee(x), ...voorTegen(x.stemmen), code: x.code, r: x.richting === 'long' ? 1 : -1 }));
   const e = (o.agenda || []).find((x) => new Date(x.tijd) > Date.now() && x.impact === 'hoog' && (x.valuta === code || (!MUNT[code] && x.valuta === 'USD'))), J2 = e && I.map((x) => Math.sign(cijferOp(e)(x.code) * x.r));
   return verhaalU(v, { tot: ideeL().length, code, eigen: pr, naam: pr === 'DXY' ? 'de dollarindex' : MUNT[code] ? paar(pr) : nm(code).replace(/^(Goud|Zilver|Olie|Koper)$/, (m) => m.toLowerCase()).replace(/^(Nasdaq|S&P 500|DAX)$/, 'de $1'), munt: MUNT[code] || '', nu: P(pr) != null ? vast(P(pr), pr === 'DXY' ? 2 : dec(pr)) : '', I,
     e: e && { n: e.naam.replace(/\s*\([A-Z][a-z]{2}\)$/, '').replace(/ per jaar$/, ''), v: e.valuta, munt: MUNT[e.valuta], w: e.verwacht != null ? get(e.verwacht) + een(e) : '', dag: new Date(e.tijd).toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam', weekday: 'long', day: 'numeric', month: 'long' }) + ' om ' + uur(e.tijd), op: steun({ uitkomst: 1, verwacht: 0, naam: e.naam }), jou: J2.length && J2.every((x) => x === J2[0]) ? J2[0] : 0 } });
@@ -1089,7 +1095,7 @@ function foutVan(x) {
   const wil = x.richting === 'long' ? 'onder' : 'boven', eigen = L.find((q) => q[0] === wil), om = L.find((q) => q[0] === 'boven' ? nu > q[1] : nu < q[1]);
   return { eigen, om, mee: om && om[0] !== wil };
 }
-function telStem(x) { const S = x.stemmen || [], n = (k) => S.filter((q) => q.kant === k).length; return { mee: n(1), teg: n(-1), rust: S.filter((q) => q.kant === 0), weet: S.filter((q) => q.kant == null) }; }
+function telStem(x) { const S = (x.stemmen || []).filter((q) => q.c !== 'koers'), n = (k) => S.filter((q) => q.kant === k).length; return { mee: n(1), teg: n(-1), rust: S.filter((q) => q.kant === 0), weet: S.filter((q) => q.kant == null) }; }
 function beeldZin(x) { const t = telStem(x), d = t.mee - t.teg; return d >= 3 && t.teg <= 1 ? 'Het meeste wijst jouw kant op.' : d <= -2 ? 'Het meeste wijst er nu tegenin.' : 'Het beeld is gemengd.'; }
 // Winnen meerdere ideeën op dezelfde munt, dan is het eigenlijk een risico.
 function zelfdeRisico(L) {
@@ -1131,13 +1137,13 @@ function ideeInhoud(x) {
   return [h('p', { class: 'waaromI' }, cache.a && (cache.a.v.week || []).includes(x) ? gewoonW(x) : x.waarom), q ? vraagBlokN(x, q) : null,
     S.length ? stemBlok(x) : null,
     h('div', { class: 'feitR' }, feit('lens', 'Jouw techniek', t ? t.setup || 'Eigen setup' : 'Nog niet ingevuld', t ? (t.punten && t.punten.length ? t.punten.join(', ') : 'Staat op je tradekaart.') : 'Je sweep, break en POC.'),
-      feit('stop', 'Fout bij', F && F.eigen ? `Slot ${F.eigen[0]} ${F.eigen[2]}` : 'Nog geen niveau', F && F.eigen ? (F.om && !F.mee ? 'De koers is er al voorbij.' : 'Je eigen stop zet je op de chart.') : 'Bepaal het op de chart.'),
+      feit('stop', 'Niveau van deze week', F && F.eigen ? F.eigen[2] : 'Nog geen niveau', F && F.eigen ? 'Gaat over deze week, niet over je hele idee.' : 'Bepaal het op de chart.'),
       x.prijs ? feit('klok', 'Al in de prijs', `${x.prijs.pct}%`, `Van de Fed-stap op ${dd(x.prijs.d)}.`) : null,
       feit('bank', 'Banken', bk ? f(bk.van) + (bk.tot ? ` tot ${f(bk.tot)}` : '') : 'Nog geen niveau', bk ? `${bk.bank}, ${BSRT[bk.soort] || bk.soort}${bk.horizon && bk.horizon !== 'technisch' ? ' ' + bk.horizon : ''}.` : 'Staat niet in je bankrapporten.')),
     h('details', { class: 'meerI dicht' }, h('summary', {}, 'Alles hierover'), h('div', { class: 'weegX' },
       h('div', {}, h('h3', {}, 'Nieuws'), x.nieuws.length ? h('ul', { class: 'nl' }, x.nieuws.slice(0, 5).map(nRij)) : h('p', { class: 's' }, 'Geen nieuws dat dit raakt.')),
       h('div', {}, h('h3', {}, 'Banken'), bankRij(x)),
-      h('div', {}, x.basis ? [h('h3', {}, 'Het basisscenario'), h('p', { class: 'tek' }, h('b', {}, String(x.basis.naam).replace(/^Voorbij de grens: /, '') + '.'), h('small', {}, `Kans ${x.basis.kans}%.`, F && F.om ? ` Dat geldt niet meer: ${nm1} staat op ${g4(nu)}, ${F.om[0]} ${F.om[2]}${F.mee ? '. De koers ging wel jouw kant op' : ''}.` : ''))] : null,
+      h('div', {}, x.basis ? [h('h3', {}, 'Het basisscenario'), h('p', { class: 'tek' }, h('b', {}, String(x.basis.naam).replace(/^Voorbij de grens: /, '') + '.'), h('small', {}, `Kans ${x.basis.kans}%.`, F && F.om ? ` Dit ging over deze week. ${nm1} staat nu op ${g4(nu)}, ${F.om[0]} ${F.om[2]}. Je idee kan gewoon doorlopen.` : ''))] : null,
         T.rust.length ? [h('h3', { class: 'ex' }, 'Geen kant'), h('p', { class: 's' }, Hf(T.rust.map((e) => e.naam.toLowerCase()).join(', ')) + '.')] : null,
         h('h3', { class: 'ex' }, 'Weten we niet'), h('p', { class: 's' }, Hf(weet) + '.')))),
     h('div', { class: 'knoppen' }, h('button', { class: 'h', onclick: () => naar(x.code) }, 'Naar de chart'), h('button', { onclick: () => naar(x.code, 'trade') }, 'Maak een tradekaart'), (MUNT[x.code.slice(0, 3)] && MUNT[x.code.slice(3)] ? [x.code.slice(0, 3), x.code.slice(3)] : ['USD']).map((v) => h('button', { class: 'kaal', onclick: () => naarMunt(v) }, `Verhaal van ${MUNT[v]}`)))];
