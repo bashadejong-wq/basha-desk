@@ -383,13 +383,9 @@ function start(o) {
     const b = h('button', { onclick: () => naar(x.code), 'aria-label': `${paar(x.code)}, ${sterker} staat er beter voor, verschil ${Math.round(Math.abs(w))}`, title: `${paar(x.code)}: ${sterker} staat er beter voor` }, (w > 0 ? '+' : '') + Math.round(w)); b.style.background = `rgba(${w > 0 ? '92,200,255' : '169,139,255'},${(0.06 + Math.min(Math.abs(w), 70) / 70 * 0.5).toFixed(2)})`; return h('td', {}, b); };
   const assets = (o.assets || []).map((x) => assetKaart(o, x, chips)).filter((x) => risFilter === 'alles' || x.rr.k === risFilter);
   const a = cache.a && cache.a.v;
-  return [slotRegel(o.route), vragenOpen(), eersteBlik(o), bron(o.bronnen), band(a),
-    h('section', { class: 'jeDag' }, stappen(o.route), dagstand(o.route)),
+  return [slotRegel(o.route), vragenOpen(), bron(o.bronnen), kopS(o),
     open.length ? [h('h2', {}, 'Je open trades'), h('div', { class: 'raster' }, open.map((x) => h('button', { class: 'kaart', onclick: () => naar(x.topic, 'trade') }, h('b', {}, paar(x.topic) + ' ' + x.richting), h('span', { class: 's' }, 'Fout als: ' + x.grenzen.filter((g) => g.actief).map((g) => g.tekst).join('; ')))))] : null,
-    tijdlijn(o.agenda, 'Wat eraan komt', 9),
-    nieuwsLagen(o.nieuws),
-    h('section', { class: 'groep' }, h('h2', {}, 'Sinds gisteren'), o.updates.length ? h('div', { class: 'vellen updV' }, o.updates.map((x) => updKaart(o, x))) : o.uitgekomen.length ? null : h('p', {}, 'Niets belangrijks sinds gisteren.')),
-    alsDan(hoofdMoment(o.agenda)), uitBalk(o.uitgekomen.slice(0, 6)),
+    band(a), h('div', { class: 'tweeK' }, veranderd(o), komt(o)), h('section', { class: 'jeDag' }, dagstand(o.route)),
     meerBlok(o, k),
     h('div', { class: 'strook' }, vol.map((c) => o.markt.find((x) => x.code === c)).filter(Boolean).map((x) => h('div', {}, h('span', {}, /^US\d/.test(x.code) ? vlag('USD') : merk(x.code), nm(x.code)), h('b', {}, get(x.koers, x.code === 'BTC' || x.code === 'SPX' ? 0 : 2) + (/^US\d/.test(x.code) ? '%' : '')), h('small', {}, /^US\d/.test(x.code) ? 'rente' : PR(x.pct))))),
     o.kop ? h('section', { class: 'vel' }, h('h2', {}, 'Het dagbericht'), vers(o, k, rest)) : null,
@@ -760,6 +756,10 @@ const delenU = (t) => { const r = { kop: '' }; for (const l of String(t || '').s
 // Eén lopend verhaal: wat betekent het voor jou, wat dachten we, waar staat het nu, en wat komt er.
 // h: { eigen, naam, munt, nu, I: [{ n, m }], e: { n, land, w, dag, op } } met m = 1 jouw kant op, -1 tegen je in, en op = wat een hoger cijfer doet met de munt (1 of -1)
 const VW_L = { USD: 'Amerikaanse', EUR: 'Europese', GBP: 'Britse', JPY: 'Japanse', CHF: 'Zwitserse', CAD: 'Canadese', AUD: 'Australische', NZD: 'Nieuw-Zeelandse' };
+const VW_T = { USD: 'Amerikaans', EUR: 'Europees', GBP: 'Brits', JPY: 'Japans', CHF: 'Zwitsers', CAD: 'Canadees', AUD: 'Australisch', NZD: 'Nieuw-Zeelands' };
+const momentN = (v, n) => `${/besluit/.test(n) ? VW_T[v] : VW_L[v]} ${n.replace(/ per (jaar|kwartaal|maand)$/, '').replace(/^RBA /, '')}`;
+// Waar nu alles om draait, in twee zinnen. bp = wat de markt verwacht van de Fed, d = wat de dollar deze week deed.
+const draaitZ = (pct, op, dag, d) => `De markt rekent voor ${pct}% op een ${op ? 'hogere' : 'lagere'} rente in Amerika op ${dag}. ${!d ? 'De dollar staat deze week bijna stil.' : op === d > 0 ? (op ? 'Dat houdt de dollar sterk.' : 'Dat houdt de dollar zwak.') : d > 0 ? 'Toch steeg de dollar deze week.' : 'Toch zakte de dollar deze week.'}`;
 const rijtje = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1] : a[0] || '';
 const hfd = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 function verhaalU(v, h) {
@@ -801,7 +801,7 @@ const voluit = (t) => { let x = String(t || ''), n = 0; for (const [a, u] of VOL
 /*EINDE*/
 // Het gevolg van een bericht: wat verwachtten we, staat dat nog, en wat doet het met jouw ideeën?
 const prijsNu = (o) => (c) => { const q = (o.markt || []).find((x) => x.code === c) || (o.paren || []).find((x) => x.code === c) || (o.assets || []).find((x) => x.code === c); return q && (q.koers && q.koers.koers != null ? q.koers.koers : q.koers); };
-const nmIdee = (x) => `${nm(x.code).replace(/^(Goud|Zilver|Olie|Koper)$/, (m) => m.toLowerCase())} ${x.richting === 'long' ? '↑' : '↓'}`;
+const nmIdee = (x) => `${nm(x.code).replace(/^(Goud|Zilver|Olie|Koper)$/, (m) => m.toLowerCase())}\u00a0${x.richting === 'long' ? '↑' : '↓'}`;
 function verhaalM(o, code) {
   const P = prijsNu(o), pr = MUNT[code] && code !== 'USD' ? (o.paren.find((q) => [q.basis, q.quote].includes(code) && [q.basis, q.quote].includes('USD')) || {}).code : code === 'USD' ? 'DXY' : code, v = verwachting(code, cache.l && cache.l.v && cache.l.v.scenarios, P);
   const I = ideeL().filter((x) => x.code === code || (MUNT[code] && MUNT[x.code.slice(0, 3)] && x.code.includes(code))).map((x) => ({ n: nmIdee(x), ...voorTegen(x.stemmen), code: x.code, r: x.richting === 'long' ? 1 : -1 }));
@@ -1015,7 +1015,7 @@ const kruis = () => h('button', { class: 'kruis', type: 'button', onclick: sluit
 function leesGroot(L, i) {
   zetTerug(); const el = L[i], ph = h('div', {}); ph.style.height = el.offsetHeight + 'px'; el.replaceWith(ph); leesK = { el, ph };
   const stap = (d, n) => h('button', { type: 'button', disabled: !L[i + d], onclick: () => leesGroot(L, i + d), 'data-d': d }, n);
-  $vn.className = 'lees'; $vn.replaceChildren(h('div', { class: 'vkop' }, h('div', { class: 'knoppen' }, stap(-1, '← Vorige'), h('small', {}, `${i + 1} van ${L.length}`), stap(1, 'Volgende →')), kruis()), h('div', { class: 'vin' }, el)); if (!$vn.open) $vn.showModal(); $vn.scrollTop = 0; $vn.querySelector('.kruis').focus();
+  $vn.className = 'lees'; $vn.replaceChildren(h('div', { class: 'vkop' }, L.length > 1 ? h('div', { class: 'knoppen' }, stap(-1, '← Vorige'), h('small', {}, `${i + 1} van ${L.length}`), stap(1, 'Volgende →')) : h('span', {}), kruis()), h('div', { class: 'vin' }, el)); if (!$vn.open) $vn.showModal(); $vn.scrollTop = 0; const wd = $vn.querySelector('.updR'); if (wd) wd.open = true; $vn.querySelector('.kruis').focus();
 }
 $vn.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = d && $vn.querySelector(`[data-d="${d}"]`); if (b && !b.disabled) b.click(); });
 async function noodVenster() {
@@ -1072,6 +1072,57 @@ function weekKeten(o) {
   return [h('div', { class: 'ketenG' }, st.flatMap((x, i) => i ? [h('span', { class: 'dan', 'aria-hidden': 'true' }, '→'), x] : [x])), h('button', { class: 'link groot', onclick: () => naarMunt(v) }, `Het hele verhaal van ${MUNT[v]} →`)];
 }
 
+// Het begin van Start: het eerste grote moment dat jouw ideeën raakt, en waar alles nu om draait
+const schoonN = (n) => n.replace(/\s*\([^)]*\)\s*$/, '');
+function grootM(ag) {
+  const nu = Date.now(), dag = (x) => new Date(x).toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' }), F = ag.filter((x) => new Date(x.tijd) > nu && steun({ uitkomst: 1, verwacht: 0, naam: x.naam })).sort((a, b) => new Date(a.tijd) - new Date(b.tijd)), I = ideeL(), H = F.filter((x) => x.impact === 'hoog');
+  return H.find((x) => dag(x.tijd) === dag(nu)) || H.find((x) => I.some((i) => cijferOp(x)(i.code))) || H[0] || F[0];
+}
+const jouZin = (e, hg) => { const k = cijferOp(e), m = meeRegel((c) => k(c) * hg), r = steun({ uitkomst: 1, verwacht: 0, naam: e.naam }) * hg; return m ? [m, '.'] : [h('span', { class: r > 0 ? 'op' : 'af' }, r > 0 ? 'goed' : 'slecht'), ` voor ${MUNT[e.valuta]}.`]; };
+const dagU = (t) => new Date(t).toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam', weekday: 'long', day: 'numeric', month: 'long' });
+function kopS(o) {
+  const nu = Date.now(), e = grootM(o.agenda), dag = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' }), van = e && dag(e.tijd) === dag(nu), bijna = e && new Date(e.tijd) - nu < 36e5;
+  const dicht = [0, 6].includes(new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Amsterdam' })).getDay()) || ['01-01', '12-25'].includes(dag(nu).slice(5));
+  const L = [h('p', { class: 'dag' }, Hf(dagU(nu)) + (dicht ? '. De valutamarkt is dicht.' : ''))];
+  if (e) { const w = e.verwacht != null ? get(e.verwacht) + een(e) : '', alle = o.agenda.filter((x) => new Date(x.tijd) > nu && x.impact === 'hoog');
+    L.push(h('p', { class: 'lab' }, van ? `Vandaag om ${uur(e.tijd)}, ${over(e.tijd)}` : 'Hier wacht je op'), h('h1', {}, vlag(e.valuta), momentN(e.valuta, schoonN(e.naam))),
+      h('p', { class: 'kop' }, `${van ? '' : `${Hf(dagU(e.tijd))} om ${uur(e.tijd)}, ${over(e.tijd)}. `}${w ? `De markt rekent op ${w}.` : ''}${e.vorige != null ? ` Vorige keer was het ${get(e.vorige)}${een(e)}.` : ''}`),
+      h('div', { class: 'weg2' }, [['Hoger', 1], ['Lager', -1]].map(([n, r]) => h('p', {}, h('b', {}, `${n}${w ? ` dan ${w}` : ''}`), h('span', {}, 'Dat is ', jouZin(e, r))))),
+      h('button', { class: 'link groot', onclick: () => leesGroot((alle.includes(e) ? alle : [e, ...alle]).map(evKaart), Math.max(0, alle.indexOf(e))) }, 'Zo werkt het door →')); }
+  const m = cache.mUSD && cache.mUSD.v; if (!cache.mUSD) haalM('USD').then(() => { if (opStart === 'start') teken(); }).catch(() => {});
+  const p = m && prijsKans(m.pad, 'USD'), k = m && week(m.koers), d = k ? Math.sign(Math.round((Number(k[1].v) / Number(k[0].v) - 1) * 500)) : 0, us = o.markt.find((x) => x.code === 'US2Y');
+  const cijf = (n, w, sp, kl) => h('div', {}, h('small', {}, n), h('b', { class: kl || '' }, w), sp);
+  return h('section', { class: 'kopS' + (bijna ? ' bijna' : '') }, h('header', {}, L), m && p ? h('aside', {}, h('h3', {}, 'Waar alles nu om draait'), h('p', {}, draaitZ(p.k, p.op, new Date(p.d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }), d)),
+    h('div', { class: 'cf3' }, cijf('In de prijs', p.k + '%', h('span', { class: 'baanP' }, h('i', { w: p.k }))), us ? cijf('Rente 2 jaar', vast(Number(us.koers), 2) + '%', trek([...m.rente.slice(-20).map((x) => x.v), Number(us.koers)], '')) : null, k ? cijf('Dollarindex', `${pijl(d)} ${vast(k[1].v, 2)}`, trek(m.koers.slice(-20).map((x) => Number(x.v)), rk(d)), rk(d)) : null),
+    h('button', { class: 'link groot', onclick: () => naarMunt('USD') }, 'Het hele verhaal van de dollar →')) : null);
+}
+// Alles over één cijfer, in het leesvenster
+function evKaart(e) {
+  const na = e.uitkomst != null, w = e.verwacht != null ? get(e.verwacht) + een(e) : '', tx = (t) => t && !/^Komt het cijfer/.test(t) ? par(String(t).replace(/\s*Let op: één cijfer[\s\S]*$/, '')) : null;
+  return h('div', { class: 'vel evK' }, h('p', { class: 'lab' }, `${Hf(dagU(e.tijd))} om ${uur(e.tijd)}${na ? '' : ', ' + over(e.tijd)}`), h('h2', {}, vlag(e.valuta), momentN(e.valuta, schoonN(e.naam))),
+    h('div', { class: 'getal3' }, [['Vorige keer', e.vorige], ['Verwacht', e.verwacht], ['Uitkomst', e.uitkomst]].filter(([, v]) => v != null).map(([n, v]) => h('div', { class: n === 'Uitkomst' ? 'nu' : '' }, h('span', {}, n), h('b', {}, get(v) + een(e))))),
+    na ? gevolg(e, true) : h('div', { class: 'drie' }, [['Hoger', 1, e.hoger], ['Lager', -1, e.lager]].map(([n, r, t]) => h('div', {}, h('h3', {}, `${n}${w ? ` dan ${w}` : ''}`), ketenR(e.valuta, e.naam, r), h('p', {}, 'Dat is ', jouZin(e, r)), tx(t)))), na ? null : h('p', { class: 's' }, 'Zo werkt het meestal. De markt kan anders reageren.'));
+}
+let kleinA = false;
+const rijB = (f, i, t, sb, r, kl) => h('button', { type: 'button', class: 'rijB ' + (kl || ''), onclick: f }, h('span', { class: 'ri' }, i), h('span', { class: 'rt' }, h('b', {}, t), sb ? h('small', {}, sb) : null), h('span', { class: 'rr' }, r));
+// Wat er veranderde: één regel per ding, het hele verhaal achter een klik
+function veranderd(o) {
+  const U = o.updates.map((x) => { const u = verhaalM(o, x.code), I = ideeL().filter((i) => i.code === x.code || (MUNT[x.code] && MUNT[i.code.slice(0, 3)] && i.code.includes(x.code))); return { x, u, I, m: I.length ? Math.min(...I.map((i) => voorTegen(i.stemmen).m)) : 0 }; }), goed = U.filter((q) => q.I.length && q.m > 0), los = U.filter((q) => !goed.includes(q)), R = [], open = (L, i) => () => leesGroot(L.map((q) => updKaart(o, q.x)), i);
+  los.forEach((q, i) => R.push([q.I.length && q.m < 0 ? 3 : 1, rijB(open(los, i), merk(q.x.code), q.u.titel, q.I.length ? 'Kijk waarom' : delenU(q.x.tekst).kop, wanneer(q.x.op), q.I.length && q.m < 0 ? 'let2' : '')]));
+  for (const x of o.uitgekomen.filter((q) => q.uitkomst != null && q.verwacht != null).slice(0, 4)) { const s = steun(x), hg = Math.sign(Number(x.uitkomst) - Number(x.verwacht)); R.push([s ? 2 : 0.5, rijB(() => leesGroot([evKaart(x)], 0), vlag(LAND[x.land] || x.valuta), `${Hf(momentN(x.valuta, schoonN(x.naam)))}: ${get(x.uitkomst)}${een(x)}`, !hg || !s ? `Verwacht was ${get(x.verwacht)}${een(x)}. Dit verandert niks.` : [`Verwacht was ${get(x.verwacht)}${een(x)}. Dat is `, jouZin(x, hg)], wanneer(x.tijd))]); }
+  const kr = (n) => Math.max(0, ...Object.values(n.effect || {}).map(Math.abs)), oud = (n) => (Date.now() - new Date(n.tijd)) / 864e5, N = [...o.nieuws].sort((a, b) => (kr(b) - oud(b) * 0.4) - (kr(a) - oud(a) * 0.4)).slice(0, 12), nk = (i) => () => leesGroot(N.map(nieuwsKaart), i);
+  N.slice(0, 4).forEach((n, i) => { const m = meeRegel(effectOp(n.effect || {})); R.push([kr(n) >= 3 ? 1.5 : 0.8, rijB(nk(i), ic(nwIc(n.kort || n.kop)), zinnen(n.kort || n.kop, 1)[0], m ? ['Dat is ', m, '.'] : null, [h('span', {}, wanneer(n.tijd)), h('small', { class: 'sl' }, { feit: 'Nieuw feit', mening: 'Mening', ingeprijsd: 'Al ingeprijsd' }[n.soort] || '')], 'nwR')]); });
+  if (goed.length) R.push([0.9, rijB(open(goed, 0), ic('weeg'), `${Hf(rijtje([...new Map(goed.flatMap((q) => q.I).map((i) => [i.code, nmIdee(i)])).values()].map((n, i) => (i ? '' : 'je ') + n)))} ${goed.length > 1 ? 'staan' : 'staat'} nog overeind`, 'Het verhaal wijst nog dezelfde kant op.', '')]);
+  if (!R.length) return h('section', {}, h('h2', {}, 'Wat er veranderde'), h('p', { class: 's' }, 'Niets belangrijks sinds gisteren.'));
+  return h('section', {}, h('h2', {}, 'Wat er veranderde'), h('div', { class: 'rijenB nwL' }, R.sort((a, b) => b[0] - a[0]).map((q) => q[1])), N.length ? h('button', { class: 'link groot', onclick: nk(0) }, `Al het nieuws (${N.length}) →`) : null);
+}
+function komt(o) {
+  const nu = Date.now(), dag = (x) => new Date(x).toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' }), A = o.agenda.filter((x) => new Date(x.tijd) > nu && new Date(x.tijd) - nu < 9 * 864e5).sort((a, b) => new Date(a.tijd) - new Date(b.tijd)), L = A.filter((x) => kleinA || x.impact === 'hoog'), klein = A.filter((x) => x.impact !== 'hoog').length, G = {}; if (!A.length) return null;
+  for (const e of L) (G[dag(e.tijd)] = G[dag(e.tijd)] || []).push(e);
+  return h('section', { id: 'komt' }, h('h2', {}, 'Wat eraan komt'), Object.entries(G).map(([d, l]) => h('div', { class: 'dagB' }, h('h3', {}, dag(nu) === d ? 'Vandaag' : Hf(new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'short' }))), h('div', { class: 'rijenB' }, l.map((e) => { const s = steun({ uitkomst: 1, verwacht: 0, naam: e.naam }); return rijB(() => leesGroot(L.map(evKaart), L.indexOf(e)), vlag(e.valuta), momentN(e.valuta, schoonN(e.naam)), e.impact === 'hoog' && s ? ['Hoger is ', jouZin(e, 1)] : null, [h('b', {}, uur(e.tijd)), e.verwacht != null ? h('small', {}, get(e.verwacht) + een(e)) : null], e.impact === 'hoog' ? '' : 'klein'); })))),
+    klein ? h('button', { class: 'link groot', onclick: () => { kleinA = !kleinA; document.getElementById('komt').replaceWith(komt(o)); } }, kleinA ? 'Alleen grote cijfers' : `Ook ${klein} kleine cijfers →`) : null);
+}
+
 // Nieuws: de letters zijn groter als het effect op een markt groter is. Het hele bericht opent in het leesvenster.
 function nieuwsLagen(N) {
   if (!N.length) return null; const kr = (n) => Math.max(0, ...Object.values(n.effect || {}).map(Math.abs)), oudD = (n) => Math.floor((Date.now() - new Date(n.tijd)) / 864e5), L = [...N].sort((a, b) => (kr(b) - oudD(b) * 0.4) - (kr(a) - oudD(a) * 0.4)).slice(0, 8);
@@ -1082,8 +1133,8 @@ function nieuwsLagen(N) {
 // Laag 2: de vijf van de week, altijd op dezelfde plek
 function band(a) {
   if (!a || !a.week.length) return null; const i = Math.min(bandI, a.week.length - 1);
-  const s = h('section', { class: 'bandS' }, h('h2', {}, `Jouw ${a.week.length === 5 ? 'vijf' : 'markten'} van deze week`), klimaat(a.klimaat), risicoRegel(a, a.week), spreid(cache.s && cache.s.v && cache.s.v.paren, a.week)), g = h('div', { class: 'glas' });
-  const zet = (n) => { const sl = g.firstChild ? g.firstChild.scrollLeft : 0; bandI = n; g.replaceChildren(h('div', { class: 'bandR', role: 'group', 'aria-label': 'Kies een markt' }, a.week.map((x, j) => { const e = x.agenda[0]; return h('button', { type: 'button', 'aria-pressed': String(j === n), onclick: () => zet(j) }, h('b', { class: 'groot' }, merk(x.code), ` ${nm(x.code) !== x.code ? nm(x.code) : paar(x.code)} `, h('span', { class: rk(zi(x)) }, pijl(zi(x)))), e ? [h('small', {}, dt(e.tijd)), h('span', {}, `${e.valuta} ${e.naam.replace(/\s*\([^)]*\)\s*$/, '')}`)] : h('small', {}, 'Geen groot cijfer in beeld'), x.stemmen ? h('small', { class: 'bt' }, duid(`${telStem(x).mee} mee, ${telStem(x).teg} tegen`)) : null, vraagN(x) ? h('i', { class: 'lbx letP' }, 'Nieuws tegen je idee') : null); })), h('div', { class: 'bandD' }, ideeInhoud(a.week[n]))); g.firstChild.scrollLeft = sl; };
+  const s = h('section', { class: 'bandS' }, h('h2', {}, `Jouw ${a.week.length === 5 ? 'vijf' : 'markten'} van deze week`), risicoRegel(a, a.week), spreid(cache.s && cache.s.v && cache.s.v.paren, a.week)), g = h('div', { class: 'glas' });
+  const zet = (n) => { const sl = g.firstChild ? g.firstChild.scrollLeft : 0; bandI = n; g.replaceChildren(h('div', { class: 'bandR', role: 'group', 'aria-label': 'Kies een markt' }, a.week.map((x, j) => { const e = x.agenda[0]; return h('button', { type: 'button', 'aria-pressed': String(j === n), onclick: () => zet(j) }, h('b', { class: 'groot' }, merk(x.code), ` ${nm(x.code) !== x.code ? nm(x.code) : paar(x.code)} `, h('span', { class: rk(zi(x)) }, pijl(zi(x)))), e ? [h('small', {}, dt(e.tijd)), h('span', {}, momentN(e.valuta, schoonN(e.naam)))] : h('small', {}, 'Geen groot cijfer in beeld'), x.stemmen ? h('small', { class: 'bt' }, duid(`${telStem(x).mee} mee, ${telStem(x).teg} tegen`)) : null, vraagN(x) ? h('i', { class: 'lbx letP' }, 'Nieuws tegen je idee') : null); })), h('div', { class: 'bandD' }, ideeInhoud(a.week[n]))); g.firstChild.scrollLeft = sl; };
   zet(i); s.append(g); return s;
 }
 function nRij(n) { return h('li', {}, h('span', { class: 'kopr' }, slb(n.soort), h('small', {}, wanneer(n.tijd))), h('span', {}, duid(n.kort || n.kop)), n.antwoord ? h('span', { class: 'mijnw' }, `Jij schreef: "${n.antwoord}"`) : null); }
