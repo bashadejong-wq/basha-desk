@@ -99,7 +99,7 @@ main>.vel{margin:18px 0}.vellen{display:grid;grid-template-columns:repeat(auto-f
 .paden{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 24px}.pad{width:100%;height:auto;display:block;overflow:visible}.pad .nul{stroke:#7b6670;stroke-width:1}.pad .hulp{stroke:var(--lijn);stroke-width:1;stroke-dasharray:3 4}.pad .trek{fill:none;stroke-width:2;stroke:var(--zacht)}.pad circle{fill:var(--zacht);stroke:var(--vlak);stroke-width:2}.pad.op .trek{stroke:var(--winst)}.pad.op circle{fill:var(--winst)}.pad.af .trek{stroke:var(--verlies)}.pad.af circle{fill:var(--verlies)}.paden small{color:var(--zacht)}.paden .rij h3{margin:0}
 .twee{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:15px}.twee p{margin:4px 0}.raak{font-size:15px}
 @media(max-width:700px){.uit{grid-template-columns:1fr auto}.uit .meet{grid-column:1/-1;grid-row:2}.sterkL>div{grid-template-columns:42px 1fr 100px}.sterkL small{display:none}.twee{grid-template-columns:1fr}}
-.tijdlijn li{overflow-wrap:anywhere;hyphens:auto}
+.tijdlijn li{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:16 6 6}
 .upd .rij{gap:12px;align-items:baseline}.upd .prijs{white-space:nowrap}.upd>small{color:var(--zacht)}.upd svg{width:100%;height:46px;display:block;margin:4px 0 8px}.uit small.op{color:var(--winst)}.uit small.af{color:var(--verlies)}
 .nws h3{margin:10px 0}.labels{display:flex;gap:6px}.lbl{font-style:normal;font-size:12px;border:1px solid #7b6670;border-radius:20px;padding:2px 9px;color:var(--zacht)}.vellen.breed{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
 .vellen.breed .uit{grid-template-columns:minmax(120px,1.1fr) minmax(90px,1.2fr) minmax(120px,1fr);gap:14px}
@@ -247,6 +247,8 @@ body.start:not(.meerS) main>.laagK~*{display:none!important}section.laagK{displa
 .jouR{display:block;color:var(--zacht);margin-top:2px;font-weight:400}.nwL .jouR{margin-top:8px}
 .updT{display:block;font-size:17px;line-height:1.35;margin:10px 0 6px}
 
+.nws h3,.kortr h3,.bandR b{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:16 6 6}.kortr>div,.kortr>h3{min-width:0}
+
 /* Telefoon */
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(../inter.woff2) format('woff2')}
 html{-webkit-text-size-adjust:100%;background:#000}body{height:100%;position:fixed;inset:0;border-left:0;font-family:Inter,-apple-system,system-ui}button,input,select,textarea{font-family:inherit;touch-action:manipulation}input,select,textarea{font-size:16px!important}
@@ -255,3 +257,5 @@ body.start main>*{max-width:100%}
 .tijdlijn{grid-template-columns:1fr}.tijdlijn>div{padding:16px 0 14px 24px;border-top:0;border-left:2px solid var(--lijn)}.tijdlijn>div::before{top:22px;left:-6px}.tijdlijn>.groot::before{top:20px;left:-8px}
 select{-webkit-appearance:none;appearance:none;background:#151113 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfadb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/20px;padding-right:36px}
 main{overflow-x:hidden}.kbalk{bottom:calc(-60px - env(safe-area-inset-bottom,0px))!important;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;margin-bottom:-60px!important;background:#000!important}.kbalk .knoppen button{flex:1;min-height:46px}#kaart .duo:has(label){grid-template-columns:1fr 1fr}#kaart .duo:has(.keuze){grid-template-columns:1fr}#m .knoppen button,#m button.h{min-height:44px}
+
+body.start .bandR{display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -20px;padding:0 20px;scrollbar-width:none}.bandR::-webkit-scrollbar{display:none}body.start .bandR button{flex:0 0 auto;width:196px;scroll-snap-align:start;scroll-margin-left:20px}.eenR.spreid>.ic{align-self:flex-start!important;transform:translateY(4px)!important}.spreid button{margin:6px 8px 0 0}
