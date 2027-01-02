@@ -1220,7 +1220,7 @@ function verhaalV(V, code) {
   return [h('h2', { class: 'vhK' }, 'Het hele verhaal'), h('p', { class: 's' }, 'Alles wat er over deze markt is geschreven, in één stuk. De balk springt mee terwijl je leest.'), H.length ? h('div', { class: 'leesR vhL' }, chips, pane) : null, dagupBlok(V.dagupdates), bankBlok(V.banken, code), !H.some(([n]) => /case|week/.test(n)) ? cotBlok(V.cot || []) : null];
 }
 function verhaalBlok(code) {
-  const el = h('div', { class: 'vhB' }, h('p', { class: 's laad' }, 'Het hele verhaal wordt geladen…')), c = cache['v' + code];
+  const el = h('div', { class: 'vhB', id: 'vhB' }, h('p', { class: 's laad' }, 'Het hele verhaal wordt geladen…')), c = cache['v' + code];
   const zet = (V) => { const n = verhaalV(V, code); el.replaceChildren(...[n].flat(9).filter(Boolean)); if (!n) el.remove(); };
   if (c && Date.now() - c.op < 120000) zet(c.v); else haalV(code).then(zet).catch((e) => { el.replaceChildren(h('p', { class: 's' }, 'Het hele verhaal kon niet geladen worden: ' + e.message)); });
   return el;
