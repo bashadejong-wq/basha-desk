@@ -311,6 +311,7 @@ body:not(.start) #m,body:not(.start) #tabs,body:not(.start) #sbalk{zoom:.93}
 /* journal: compacte traderijen en kleinere kalender */
 @media(min-width:901px){.trd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:2px 0}.trk{padding:8px 8px 8px 0;grid-template-columns:150px minmax(160px,1fr) minmax(120px,1.4fr) 110px;gap:20px}.trd .trt{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 6px 8px;grid-column:1;font-size:13px;color:var(--zacht)}.trt p{margin:0}.trt b{color:var(--ink)}.trd .dicht{grid-column:2;grid-row:1/3;margin:0 8px 0 0}.trd .dicht[open]{grid-column:1/-1;grid-row:auto}.trd .dicht>summary{font-size:13px;padding:5px 11px;min-height:0}.trd .dicht>summary .ic{width:15px;height:15px}}
 .kal{gap:4px;margin:10px 0}.dg{min-height:48px;padding:4px 8px;font-size:12.5px}.dg b{font-size:14px}.dg small{font-size:11.5px}
+.kortM{margin:16px 0 4px}.kortM .lab{margin-bottom:4px}.kortM .lab small{text-transform:none;letter-spacing:0;font-weight:400}.kortM .kop,.kortM p:not(.lab){font-size:16px;line-height:1.5;margin:0 0 8px}
 
 /* Telefoon */
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(../inter.woff2) format('woff2')}
